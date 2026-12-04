@@ -319,7 +319,7 @@
 .editorial-inline-link { margin-left: 6px; color: #1f5f5b; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .editorial-inline-link:hover { text-decoration: underline; }
 
-/* Compact 2D bore cross-section pair above Table 1 */
+/* Compact 3D cutaway + 2D ISO bore cross-section pair above Table 1 */
 .paradox-sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -330,13 +330,19 @@
   margin: 0;
   border: 1px solid #dce4e8;
   border-radius: 6px;
-  background: #fbfcfd;
+  background: #ffffff;
   padding: 12px 14px 10px;
 }
-.paradox-section-card img {
+.paradox-media-pair {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: 10px;
+}
+.paradox-media-pair img {
   display: block;
   width: 100%;
-  max-height: 148px;
+  max-height: 152px;
   height: auto;
   object-fit: contain;
 }
@@ -356,7 +362,161 @@
   color: #1f5f5b;
 }
 .paradox-section-card.is-fail figcaption strong { color: #a93b31; }
-@media (max-width: 640px) { .paradox-sections { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .paradox-sections { grid-template-columns: 1fr; } }
+
+/* Modeling-history invariance strip under Figure 2 */
+.history-strip {
+  margin-top: 18px;
+  padding: 14px 16px 12px;
+  border: 1px solid #dce4e8;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.history-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+.history-strip-head strong { font: 600 12.5px/1.3 'Inter', system-ui, sans-serif; color: #16242b; }
+.history-strip-head span { font-size: 12px; color: #52626b; }
+.history-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.history-step { margin: 0; text-align: center; }
+.history-step img {
+  display: block;
+  width: 100%;
+  max-height: 112px;
+  object-fit: contain;
+  margin: 0 auto 6px;
+}
+.history-step figcaption { font: 600 11.5px/1.3 'Inter', system-ui, sans-serif; color: #263842; }
+.history-op {
+  text-align: center;
+  font: 600 11px/1.2 'JetBrains Mono', ui-monospace, monospace;
+  color: #64747e;
+}
+.history-op.arrow { color: #1f5f5b; font-size: 15px; }
+@media (max-width: 680px) {
+  .history-flow { grid-template-columns: 1fr; gap: 8px; }
+  .history-op.arrow { transform: rotate(90deg); }
+}
+
+/* Void vs Rim checker comparison strip in Related Work */
+.interface-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid #dce4e8;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.interface-card { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.interface-card img { display: block; width: 100%; max-height: 128px; object-fit: contain; }
+.interface-card b { font: 600 12.5px/1.3 'Inter', system-ui, sans-serif; color: #16242b; }
+.interface-card span { font-size: 12px; line-height: 1.5; color: #52626b; }
+@media (max-width: 640px) { .interface-pair { grid-template-columns: 1fr; } }
+
+/* Illustrated Open Questions thumbnails */
+.open-questions-list li.has-thumb {
+  grid-template-columns: 28px minmax(0, 1fr) 128px;
+  align-items: center;
+  gap: 10px 14px;
+}
+.open-q-thumb {
+  width: 128px;
+  height: 76px;
+  object-fit: contain;
+  border: 1px solid #e2e8ed;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 3px;
+}
+@media (max-width: 640px) {
+  .open-questions-list li.has-thumb { grid-template-columns: 28px minmax(0, 1fr); }
+  .open-q-thumb { grid-column: 2; width: 148px; height: 86px; }
+}
+
+/* Conference Presentation & Decoding Replay Showcase */
+.conf-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 14px;
+}
+.conf-poster-card {
+  display: block;
+  border: 1px solid #cfd9df;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(20, 36, 44, 0.06);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.conf-poster-card:hover { border-color: #1f5f5b; transform: translateY(-1px); }
+.conf-poster-card img { display: block; width: 100%; height: auto; }
+.conf-poster-cap {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-top: 1px solid #e2e8ed;
+  background: #f8fafb;
+  font: 600 11px/1.2 'JetBrains Mono', ui-monospace, monospace;
+  color: #1f5f5b;
+}
+.conf-body { display: flex; flex-direction: column; gap: 14px; }
+.conf-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.conf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #c5d1d4;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #16242b;
+  font: 600 12.5px/1.2 'Inter', system-ui, sans-serif;
+  text-decoration: none;
+  transition: border-color .15s, color .15s, background-color .15s;
+}
+.conf-btn:hover { border-color: #1f5f5b; color: #1f5f5b; background: #f4f9f8; }
+.conf-btn.primary { background: #1f5f5b; border-color: #1f5f5b; color: #ffffff; }
+.conf-btn.primary:hover { background: #184b47; border-color: #184b47; color: #ffffff; }
+.decoding-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5px solid #18272e;
+  border-bottom: 1.5px solid #18272e;
+  font-size: 12px;
+}
+.decoding-table th {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid #64748b;
+  font-weight: 600;
+  color: #18272e;
+  font-size: 11px;
+}
+.decoding-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e7edf0;
+  color: #33454e;
+}
+.decoding-table tbody tr:last-child td { border-bottom: 0; }
+.decoding-table td.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: #16242b; }
+.decoding-table tbody tr.is-full { background: #f3f8f7; }
+.decoding-table tbody tr.is-full td.mono { color: #1f5f5b; }
+@media (max-width: 700px) { .conf-grid { grid-template-columns: 1fr; } .conf-poster-card { max-width: 260px; } }
 
 /* Compact 84-transition summary strip under Figure 3 */
 .transition-strip {

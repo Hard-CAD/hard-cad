@@ -47,9 +47,9 @@
   <script src="assets/OrbitControls.js"></script>
   <script src="studio-lighting.js?v=metal-2"></script>
 
-  <link rel="stylesheet" href="paper-extra.css?v=metal-6">
-  <link rel="stylesheet" href="site.css?v=metal-5">
-  <script defer src="paper-extra.js?v=metal-4"></script>
+  <link rel="stylesheet" href="paper-extra.css?v=metal-7">
+  <link rel="stylesheet" href="site.css?v=metal-6">
+  <script defer src="paper-extra.js?v=metal-5"></script>
   <script defer src="cad-story.js?v=metal-3"></script>
   <script defer src="reader-journey.js?v=4"></script>
   <script defer src="reader-motion.js?v=7"></script>
@@ -144,10 +144,12 @@
             <strong>0 → 28.27 mm³ · FAIL</strong>
           </div>
         </div>
-        <p class="landing-authors">Hikoyan Huang and Jiayao Zhang</p>
+        <p class="landing-authors"><a href="https://www.linkedin.com/in/hikoyanhiko/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(158,180,190,0.4);">Hikoyan Huang</a> and <a href="https://www.linkedin.com/in/jiayao-zhang-773045159/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(158,180,190,0.4);">Jiayao Zhang</a></p>
         <div class="landing-actions">
-          <a class="site-button primary" href="inspect.html" data-t="landingInspect">Compare in 3D →</a>
-          <a class="site-button secondary" href="https://doi.org/10.1016/j.cag.2026.104824" data-t="landingPaper">Read the paper ↗</a>
+          <a class="site-button primary" href="inspect.html" data-t="landingInspect">Open 3D Studio →</a>
+          <a class="site-button secondary" href="https://doi.org/10.1016/j.cag.2026.104824" data-t="landingPaper">Paper ↗</a>
+          <a class="site-button secondary" href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Slides ↗</a>
+          <a class="site-button secondary" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">Poster ↗</a>
           <a class="site-button secondary" href="https://github.com/Hard-CAD/hard-cad">GitHub ↗</a>
         </div>
       </div>
@@ -208,11 +210,17 @@
 
       <div class="paradox-sections">
         <figure class="paradox-section-card">
-          <img src="bore-study/cad15_initial_section.svg" width="100" height="58" alt="Cross-section of initial cad15 with open 6 mm side bore" loading="lazy">
+          <div class="paradox-media-pair">
+            <img src="assets/conference/cad15-cutaway-before.jpg" width="960" height="920" alt="Archived 3D B-Rep section cutaway of initial cad15 showing an open Ø6 mm side bore" loading="lazy">
+            <img src="bore-study/cad15_initial_section.svg" width="100" height="58" alt="2D ISO cross-section of initial cad15 with open 6 mm side bore" loading="lazy">
+          </div>
           <figcaption><span data-t="boreBefore">Initial · open bore (y = 0)</span><strong>0.00 mm³ · PASS</strong></figcaption>
         </figure>
         <figure class="paradox-section-card is-fail">
-          <img src="bore-study/cad15_feedback_section.svg" width="100" height="58" alt="Cross-section of revised cad15 with 1 mm web sealing the side bore" loading="lazy">
+          <div class="paradox-media-pair">
+            <img src="assets/conference/cad15-cutaway-after.jpg" width="960" height="920" alt="Archived 3D B-Rep section cutaway of revised cad15 highlighting 28.27 mm³ occupied volume sealing the side bore" loading="lazy">
+            <img src="bore-study/cad15_feedback_section.svg" width="100" height="58" alt="2D ISO cross-section of revised cad15 with 1 mm web sealing the side bore" loading="lazy">
+          </div>
           <figcaption><span data-t="boreAfter">Revision · 1 mm web (y = 0)</span><strong>28.27 mm³ · FAIL</strong></figcaption>
         </figure>
       </div>
@@ -441,6 +449,30 @@
           <a href="submitted-contract-revision-workflow.png" target="_blank" class="editorial-inline-link">Original manuscript figure ↗</a>
         </figcaption>
       </figure>
+
+      <!-- History-invariance concept strip from CAD/Graphics 2026 poster -->
+      <div class="history-strip" aria-label="Modeling history invariance">
+        <div class="history-strip-head">
+          <strong>Intent over modeling history</strong>
+          <span>Two different CAD feature trees reach the same open bore; contracts evaluate the declared void, not a single construction script.</span>
+        </div>
+        <div class="history-flow">
+          <figure class="history-step">
+            <img src="assets/conference/history-pocket.jpg" width="900" height="576" loading="lazy" alt="Modeling route A: pocket a circular sketch through a metal plate">
+            <figcaption>Pocket a sketch</figcaption>
+          </figure>
+          <div class="history-op">or</div>
+          <figure class="history-step">
+            <img src="assets/conference/history-subtract.jpg" width="900" height="576" loading="lazy" alt="Modeling route B: Boolean subtract a cylinder from a metal plate">
+            <figcaption>Subtract a cylinder</figcaption>
+          </figure>
+          <div class="history-op arrow" aria-hidden="true">→</div>
+          <figure class="history-step">
+            <img src="assets/conference/history-final.jpg" width="900" height="576" loading="lazy" alt="Shared open through-bore satisfying the same keep-out contract">
+            <figcaption>Shared open bore</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <!-- Experimental Results -->
@@ -575,15 +607,80 @@
           </tbody>
         </table>
       </div>
+      <div class="interface-pair" aria-label="Hard-CAD void check versus CADGenBench rim check">
+        <figure class="interface-card">
+          <img src="assets/conference/interface-reference.jpg" width="900" height="576" loading="lazy" alt="Reference through-hole with intact surrounding rim material">
+          <b>Hard-CAD · declared void (80/84 agree)</b>
+          <span>Measures material occupying the declared empty opening. Both checkers agree on 80 of 84 paired requirement transitions.</span>
+        </figure>
+        <figure class="interface-card">
+          <img src="assets/conference/interface-enlarged.jpg" width="900" height="576" loading="lazy" alt="Enlarged hole where the void is clear but surrounding reference rim material is missing">
+          <b>CADGenBench · interface rim (4/84 differ)</b>
+          <span>Also requires intact material around the rim. In 4 cases, an open void clears Hard-CAD’s keep-out check while failing the rim criterion.</span>
+        </figure>
+      </div>
       <div class="open-questions-block">
         <div class="open-questions-label" data-t="nodeFutureTitle">Open questions</div>
         <ol class="open-questions-list">
-          <li><span>01</span><div><strong data-t="atlasFuture1">Independent semantic binding</strong> — Ground entity, feature, and coordinate references against native CAD constraints or semantic PMI.</div></li>
+          <li class="has-thumb">
+            <span>01</span>
+            <div><strong data-t="atlasFuture1">Independent semantic binding</strong> — Ground entity, feature, and coordinate references against native CAD constraints or semantic PMI (distinguishing face A from face B).</div>
+            <img class="open-q-thumb" src="assets/conference/feature-binding.jpg" width="900" height="576" loading="lazy" alt="Plate with two holes A and B illustrating independent feature binding">
+          </li>
           <li><span>02</span><div><strong data-t="atlasFuture2">Controlled repair studies</strong> — Share initial proposals, fix budgets and controllers, and include withheld checks to measure true repair gains.</div></li>
-          <li><span>03</span><div><strong data-t="atlasFuture3">Richer physical models</strong> — Extend static and rigid-sweep checks to rotation, structural deformation, loads, and manufacturing tolerances.</div></li>
+          <li class="has-thumb">
+            <span>03</span>
+            <div><strong data-t="atlasFuture3">Richer physical models</strong> — Extend static and rigid-sweep checks to rotational hinge arcs, structural deformation, loads, and manufacturing tolerances.</div>
+            <img class="open-q-thumb" src="assets/conference/hinge-obstacle.jpg" width="900" height="555" loading="lazy" alt="Hinged lever rotating around a pivot toward an obstacle stop illustrating rotational sweep checks">
+          </li>
         </ol>
       </div>
       <p class="map-disclaimer" data-t="mapNote">Relationships reflect conceptual positioning in the manuscript and do not imply a direct ranking or measured superiority.</p>
+    </section>
+
+    <!-- CAD/Graphics 2026 Conference Presentation & Replay Controls -->
+    <section class="paper-extension" id="conference-kit" aria-labelledby="conf-heading">
+      <div class="ext-heading">
+        <h2 id="conf-heading">CAD/Graphics 2026 · Talk &amp; A0 Poster</h2>
+        <p>Adopted conference presentation materials and archived decoding-sensitivity replay controls (30 saved template answers, 77 applicable endpoints).</p>
+      </div>
+      <div class="conf-grid">
+        <a class="conf-poster-card" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank" aria-label="Open full CAD/Graphics 2026 A0 Print Poster PDF">
+          <img src="assets/conference/a0-poster-preview.jpg" width="1100" height="1555" loading="lazy" alt="Hard-CAD CAD/Graphics 2026 A0 print poster preview">
+          <div class="conf-poster-cap"><span>A0 POSTER · 841×1189 mm</span><span>PDF ↗</span></div>
+        </a>
+        <div class="conf-body">
+          <div class="conf-links">
+            <a class="conf-btn primary" href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Talk Slides (PDF) ↗</a>
+            <a class="conf-btn" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">A0 Print Poster (PDF) ↗</a>
+            <a class="conf-btn" href="manuscript.pdf" target="_blank">Manuscript (PDF) ↗</a>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed m-0">
+            Saved LLM template outputs can be replayed against identical archived B-Rep geometry to separate parser failures from geometric defects. Eight saved answers included an outer markdown fence; stripping that fence recovered all 20 missing cuts and replayed <strong>169 / 169</strong> local verdicts.
+          </p>
+          <table class="decoding-table" aria-label="Effect of output decoding on archived verdict replay">
+            <thead>
+              <tr>
+                <th>Decoder condition</th>
+                <th>Cuts recovered</th>
+                <th>Local verdicts replayed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Strict JSON</td>
+                <td class="mono">41 / 61</td>
+                <td class="mono">119 / 169</td>
+              </tr>
+              <tr class="is-full">
+                <td>Outer fence stripped</td>
+                <td class="mono">61 / 61</td>
+                <td class="mono">169 / 169</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
     <!-- Quickstart & Reproducibility -->
     <section id="quickstart">
@@ -724,6 +821,8 @@ requirements:
       </div>
       <div class="flex items-center gap-4">
         <a href="manuscript.pdf" target="_blank" class="hover:text-zinc-900 transition">Manuscript (PDF)</a>
+        <a href="assets/conference/Hard-CAD-slides.pdf" target="_blank" class="hover:text-zinc-900 transition">Slides (PDF)</a>
+        <a href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank" class="hover:text-zinc-900 transition">A0 Poster</a>
         <a href="https://github.com/Hard-CAD/hard-cad" target="_blank" class="hover:text-zinc-900 transition">GitHub</a>
         <a href="#" class="hover:text-zinc-900 transition">Top &uarr;</a>
       </div>

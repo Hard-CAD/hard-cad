@@ -59,6 +59,7 @@ Three pairs changed the measured material volumes. Among the 84 matched cuts, **
 ## Explore locally
 
 - [3D Studio](https://hard-cad.github.io/hard-cad/inspect.html): side-by-side or overlaid metallic WebGL comparison with live cutaway and contract region binding.
+- [CAD/Graphics 2026 Talk Slides (PDF)](assets/conference/Hard-CAD-slides.pdf) &amp; [A0 Print Poster (PDF)](assets/conference/Hard-CAD-poster-a0.pdf): adopted English presentation deck and print poster.
 - [Evidence replay](https://hard-cad.github.io/hard-cad/replay.html): lightweight archived readout replay for `cad15` and `cad30`.
 - [cad15 bundle](examples/cad15_iou_improves_cut_regresses/) and [cad30 bundle](examples/cad30_void_clears_extra_grows/): STEP models, contracts, provenance manifests, and HTML/JSON reports.
 

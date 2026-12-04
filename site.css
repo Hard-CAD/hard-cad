@@ -77,12 +77,13 @@
 .site-button {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
-  padding: 8px 15px;
+  min-height: 40px;
+  padding: 7px 13px;
   border: 1px solid transparent;
   border-radius: 6px;
   font: 650 13px/1.35 system-ui, sans-serif;
   text-decoration: none;
+  white-space: nowrap;
 }
 .site-button.primary { background: var(--site-mint); color: #142b2a; }
 .site-button.primary:hover { background: #d0f1e7; }
