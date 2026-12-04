@@ -48,8 +48,8 @@
   <script src="studio-lighting.js?v=metal-2"></script>
 
   <link rel="stylesheet" href="paper-extra.css?v=metal-7">
-  <link rel="stylesheet" href="site.css?v=metal-6">
-  <script defer src="paper-extra.js?v=metal-5"></script>
+  <link rel="stylesheet" href="site.css?v=metal-7">
+  <script defer src="paper-extra.js?v=metal-6"></script>
   <script defer src="cad-story.js?v=metal-3"></script>
   <script defer src="reader-journey.js?v=4"></script>
   <script defer src="reader-motion.js?v=7"></script>
@@ -147,11 +147,10 @@
         <p class="landing-authors"><a href="https://www.linkedin.com/in/hikoyanhiko/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(158,180,190,0.4);">Hikoyan Huang</a> and <a href="https://www.linkedin.com/in/jiayao-zhang-773045159/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px solid rgba(158,180,190,0.4);">Jiayao Zhang</a></p>
         <div class="landing-actions">
           <a class="site-button primary" href="inspect.html" data-t="landingInspect">Open 3D Studio →</a>
-          <a class="site-button secondary" href="https://doi.org/10.1016/j.cag.2026.104824" data-t="landingPaper">Paper ↗</a>
-          <a class="site-button secondary" href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Slides ↗</a>
-          <a class="site-button secondary" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">Poster ↗</a>
+          <a class="site-button secondary" href="https://doi.org/10.1016/j.cag.2026.104824" data-t="landingPaper">Read the paper ↗</a>
           <a class="site-button secondary" href="https://github.com/Hard-CAD/hard-cad">GitHub ↗</a>
         </div>
+        <p class="landing-sublinks">CAD/Graphics 2026: <a href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Talk Slides (PDF) ↗</a> · <a href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">A0 Poster (PDF) ↗</a></p>
       </div>
 
       <figure class="landing-compare">
@@ -505,6 +504,18 @@
       </div>
       <div class="space-y-2 mb-8">
         <details class="proof"><summary data-t="protocolTitle">Experimental protocol and limitations</summary><div class="ext-body"><p data-t="protocolBody">Sixty trajectories were generated from 30 authored briefs under two local agent conditions. Forty-one pairs passed the primary eligibility criteria; 38 had applicable cut requirements. Of the 41 pairs, 34 retained identical program hashes and four more were volumetrically unchanged. The feedback experiments use different cohorts and budgets and cannot be pooled into these counts.</p><p data-t="documentBody">A retrospective 22-document audit found 13 explicit-unit dimension triples and recovered 12 of them with no unmatched outputs. The same cohort informed the extraction rule; this is not held-out semantic binding accuracy. Product, feature and frame identification remain open.</p></div></details>
+        <details class="proof"><summary>Decoding-sensitivity replay controls (169 / 169 local verdicts)</summary><div class="ext-body">
+          <p>Replaying 30 saved template answers across 77 applicable endpoints against identical archived B-Rep geometry separates parser failures from geometric defects. Eight saved answers included an outer markdown fence; stripping that fence recovered all 20 missing cuts and replayed <strong>169 / 169</strong> local verdicts.</p>
+          <table class="decoding-table mt-3" aria-label="Effect of output decoding on archived verdict replay">
+            <thead>
+              <tr><th>Decoder condition</th><th>Cuts recovered</th><th>Local verdicts replayed</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Strict JSON</td><td class="mono">41 / 61</td><td class="mono">119 / 169</td></tr>
+              <tr class="is-full"><td>Outer fence stripped</td><td class="mono">61 / 61</td><td class="mono">169 / 169</td></tr>
+            </tbody>
+          </table>
+        </div></details>
         <details class="proof"><summary data-t="futureTitle">Limitations and next experiments</summary><div class="ext-body"><p data-t="futureBody">Future work needs independently specified occurrences, features and states, ideally with native constraints or semantic PMI as held-out references. A controlled repair study should share its first proposal, hold budget and controller fixed, and include withheld checks. Rotation, deformation, loads and manufacturing require further state models and checks.</p></div></details>
       </div>
 
@@ -637,51 +648,6 @@
       </div>
       <p class="map-disclaimer" data-t="mapNote">Relationships reflect conceptual positioning in the manuscript and do not imply a direct ranking or measured superiority.</p>
     </section>
-
-    <!-- CAD/Graphics 2026 Conference Presentation & Replay Controls -->
-    <section class="paper-extension" id="conference-kit" aria-labelledby="conf-heading">
-      <div class="ext-heading">
-        <h2 id="conf-heading">CAD/Graphics 2026 · Talk &amp; A0 Poster</h2>
-        <p>Adopted conference presentation materials and archived decoding-sensitivity replay controls (30 saved template answers, 77 applicable endpoints).</p>
-      </div>
-      <div class="conf-grid">
-        <a class="conf-poster-card" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank" aria-label="Open full CAD/Graphics 2026 A0 Print Poster PDF">
-          <img src="assets/conference/a0-poster-preview.jpg" width="1100" height="1555" loading="lazy" alt="Hard-CAD CAD/Graphics 2026 A0 print poster preview">
-          <div class="conf-poster-cap"><span>A0 POSTER · 841×1189 mm</span><span>PDF ↗</span></div>
-        </a>
-        <div class="conf-body">
-          <div class="conf-links">
-            <a class="conf-btn primary" href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Talk Slides (PDF) ↗</a>
-            <a class="conf-btn" href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">A0 Print Poster (PDF) ↗</a>
-            <a class="conf-btn" href="manuscript.pdf" target="_blank">Manuscript (PDF) ↗</a>
-          </div>
-          <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed m-0">
-            Saved LLM template outputs can be replayed against identical archived B-Rep geometry to separate parser failures from geometric defects. Eight saved answers included an outer markdown fence; stripping that fence recovered all 20 missing cuts and replayed <strong>169 / 169</strong> local verdicts.
-          </p>
-          <table class="decoding-table" aria-label="Effect of output decoding on archived verdict replay">
-            <thead>
-              <tr>
-                <th>Decoder condition</th>
-                <th>Cuts recovered</th>
-                <th>Local verdicts replayed</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Strict JSON</td>
-                <td class="mono">41 / 61</td>
-                <td class="mono">119 / 169</td>
-              </tr>
-              <tr class="is-full">
-                <td>Outer fence stripped</td>
-                <td class="mono">61 / 61</td>
-                <td class="mono">169 / 169</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
     <!-- Quickstart & Reproducibility -->
     <section id="quickstart">
       <h2 class="text-xl sm:text-2xl font-serif font-medium text-zinc-950 mb-3 pb-2 border-b border-zinc-200">
@@ -698,6 +664,8 @@
             <a href="machine-demo.html" data-t="pumpDemoLink">Process pump demo ↗</a>
             <a href="examples/cad15_iou_improves_cut_regresses/report.html">cad15 report ↗</a>
             <a href="examples/cad30_void_clears_extra_grows/report.html">cad30 report ↗</a>
+            <a href="assets/conference/Hard-CAD-slides.pdf" target="_blank">Talk slides (PDF) ↗</a>
+            <a href="assets/conference/Hard-CAD-poster-a0.pdf" target="_blank">A0 poster (PDF) ↗</a>
           </div>
         </div>
         <div class="repro-col">

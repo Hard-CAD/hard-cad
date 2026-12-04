@@ -151,6 +151,18 @@
 .landing-proof-item.is-fail strong { color: var(--site-peach); }
 .landing-authors { margin: 16px 0 0; color: #9eb4be; font-size: 13px; }
 .landing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.landing-sublinks {
+  margin: 12px 0 0;
+  color: #8fa6b2;
+  font: 500 12.5px/1.4 'Inter', system-ui, sans-serif;
+}
+.landing-sublinks a {
+  color: #c5d9e0;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(197, 217, 224, 0.32);
+  transition: color .15s, border-color .15s;
+}
+.landing-sublinks a:hover { color: var(--site-mint); border-color: var(--site-mint); }
 
 /* Interactive Hero Before/After Machined-Steel Comparison Wipe */
 .landing-compare {
