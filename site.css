@@ -154,11 +154,12 @@
 .landing-sublinks {
   margin: 12px 0 0;
   color: #8fa6b2;
-  font: 500 12.5px/1.4 'Inter', system-ui, sans-serif;
+  font: 500 12.5px/1.6 'Inter', system-ui, sans-serif;
 }
 .landing-sublinks a {
   color: #c5d9e0;
   text-decoration: none;
+  white-space: nowrap;
   border-bottom: 1px solid rgba(197, 217, 224, 0.32);
   transition: color .15s, border-color .15s;
 }
@@ -303,29 +304,47 @@
 }
 .landing-hero + .journey-nav,
 .landing-tools + .journey-nav {
-  position: relative;
-  inset: auto;
+  position: sticky;
+  top: 0;
+  bottom: auto;
+  left: auto;
   transform: none;
+  z-index: 35;
   width: 100%;
   margin-inline: 0;
-  padding: 10px clamp(16px, 4vw, 42px);
+  padding: 0 clamp(16px, 4vw, 42px);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: row;
-  gap: 4px;
+  gap: 6px;
   border: 0;
   border-bottom: 1px solid var(--site-line);
-  background: #f5f7f8;
-  box-shadow: none;
+  background: rgba(247, 249, 250, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(20, 36, 44, 0.04);
   overflow-x: auto;
 }
 .landing-hero + .journey-nav .journey-nav-label,
-.landing-tools + .journey-nav .journey-nav-label { padding: 0 10px 0 0; color: #52686e; white-space: nowrap; font-size: 11px; }
+.landing-tools + .journey-nav .journey-nav-label { padding: 10px 10px 10px 0; color: #64747e; white-space: nowrap; font-size: 10.5px; }
 .landing-hero + .journey-nav a,
-.landing-tools + .journey-nav a { flex-shrink: 0; color: #415760; white-space: nowrap; font-size: 12.5px; padding: 4px 9px; border-radius: 5px; }
-.landing-hero + .journey-nav a:hover,
-.landing-hero + .journey-nav a[aria-current="true"] { background: #e5ecef; color: #16242b; }
+.landing-tools + .journey-nav a {
+  flex-shrink: 0;
+  color: #4b6069;
+  white-space: nowrap;
+  font-size: 12.5px;
+  padding: 11px 9px 10px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  transition: color .15s ease, border-color .15s ease;
+}
+.landing-hero + .journey-nav a:hover { color: #16242b; background: transparent; }
+.landing-hero + .journey-nav a[aria-current="true"] {
+  color: #16242b;
+  background: transparent;
+  border-bottom-color: #1f5f5b;
+}
 .landing-hero + .journey-nav a span,
 .landing-tools + .journey-nav a span { display: none; }
 
@@ -676,7 +695,14 @@
 }
 @media (max-width: 620px) {
   .site-nav-inner { padding-block: 10px; }
-  .site-nav-links { order: 1; width: 100%; gap: 3px; }
-  .site-nav .site-nav-links a { padding-inline: 7px; font-size: 12px; }
+  .site-nav-links { order: 1; width: 100%; gap: 4px; }
+  .site-nav .site-nav-links a { padding-inline: 9px; font-size: 12.5px; }
+  .landing-proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+  .landing-proof-item:nth-child(3) { grid-column: 1 / -1; }
+  .landing-proof-item strong { white-space: normal; font-size: 13px; }
+  .hero-wipe-tag { font-size: 10px; padding: 3px 7px; }
+  .hero-wipe-tag.left { top: 8px; left: 8px; }
+  .hero-wipe-tag.right { top: auto; bottom: 8px; right: 8px; }
+  .landing-hero + .journey-nav { justify-content: flex-start; }
   .landing-endpoint { display: grid; gap: 2px; }
 }

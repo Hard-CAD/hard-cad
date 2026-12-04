@@ -47,8 +47,8 @@
   <script src="assets/OrbitControls.js"></script>
   <script src="studio-lighting.js?v=metal-2"></script>
 
-  <link rel="stylesheet" href="paper-extra.css?v=metal-7">
-  <link rel="stylesheet" href="site.css?v=metal-7">
+  <link rel="stylesheet" href="paper-extra.css?v=metal-8">
+  <link rel="stylesheet" href="site.css?v=metal-8">
   <script defer src="paper-extra.js?v=metal-6"></script>
   <script defer src="cad-story.js?v=metal-3"></script>
   <script defer src="reader-journey.js?v=4"></script>
@@ -236,34 +236,34 @@
               <th class="py-2.5 px-3">Conclusion</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-200">
-            <tr class="bg-zinc-50/50">
-              <td class="py-2.5 px-3 font-semibold text-zinc-900">B-Rep IoU</td>
-              <td class="py-2.5 px-3">0.229885</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">0.230011</td>
-              <td class="py-2.5 px-3 text-emerald-700">+0.000126 &uarr;</td>
-              <td class="py-2.5 px-3 text-zinc-600 italic">Overlap increased</td>
+          <tbody>
+            <tr class="metric-row-subtle">
+              <td class="font-semibold text-zinc-900">B-Rep IoU</td>
+              <td>0.229885</td>
+              <td class="metric-good">0.230011</td>
+              <td class="metric-good">+0.000126 &uarr;</td>
+              <td class="metric-muted italic">Overlap increased</td>
             </tr>
             <tr>
-              <td class="py-2.5 px-3 font-semibold text-zinc-900">Total Extra Volume</td>
-              <td class="py-2.5 px-3">39,715.73 mm³</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">39,687.45 mm³</td>
-              <td class="py-2.5 px-3 text-emerald-700">-28.27 mm³ &darr;</td>
-              <td class="py-2.5 px-3 text-zinc-600 italic">Less excess material</td>
+              <td class="font-semibold text-zinc-900">Total Extra Volume</td>
+              <td>39,715.73 mm³</td>
+              <td class="metric-good">39,687.45 mm³</td>
+              <td class="metric-good">−28.27 mm³ &darr;</td>
+              <td class="metric-muted italic">Less excess material</td>
             </tr>
-            <tr class="bg-red-50/40">
-              <td class="py-2.5 px-3 font-semibold text-zinc-900 font-sans">Req. 1: <code class="text-xs">part-0-cut-0</code></td>
-              <td class="py-2.5 px-3 text-zinc-700">FAIL (38,059 mm³)</td>
-              <td class="py-2.5 px-3 text-zinc-700">FAIL (38,003 mm³)</td>
-              <td class="py-2.5 px-3 text-zinc-600">-56.55 mm³ trimmed</td>
-              <td class="py-2.5 px-3 text-zinc-600">Still failing</td>
+            <tr class="metric-row-subtle">
+              <td class="font-semibold text-zinc-900 font-sans">Req. 1: <code class="text-xs">part-0-cut-0</code></td>
+              <td class="metric-muted">FAIL (38,059 mm³)</td>
+              <td class="metric-muted">FAIL (38,003 mm³)</td>
+              <td class="metric-muted">−56.55 mm³ trimmed</td>
+              <td class="metric-muted">Still failing</td>
             </tr>
-            <tr class="bg-red-50/80 text-red-900 font-medium">
-              <td class="py-2.5 px-3 font-bold font-sans">Req. 2: <code class="text-xs">part-0-cut-1</code> (Side-Cut)</td>
-              <td class="py-2.5 px-3 text-emerald-700 font-bold">PASS (0.00 mm³)</td>
-              <td class="py-2.5 px-3 text-red-700 font-bold">FAIL (28.27 mm³)</td>
-              <td class="py-2.5 px-3 text-red-700 font-bold">+28.27 mm³ filled</td>
-              <td class="py-2.5 px-3 text-red-700 font-bold">Side bore blocked</td>
+            <tr class="metric-row-fail">
+              <td class="font-bold text-zinc-900 font-sans">Req. 2: <code class="text-xs">part-0-cut-1</code> (Side-Cut)</td>
+              <td class="metric-good">PASS (0.00 mm³)</td>
+              <td class="metric-bad">FAIL (28.27 mm³)</td>
+              <td class="metric-bad">+28.27 mm³ filled</td>
+              <td class="metric-bad">Side bore blocked</td>
             </tr>
           </tbody>
         </table>
@@ -293,13 +293,13 @@
         <!-- Streamlined Controls Bar -->
         <div class="p-2.5 sm:px-3.5 bg-zinc-50 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs">
 
-          <!-- Model selector -->
+          <!-- Model selector (defaults to cad30 to contrast with cad15 above) -->
           <div class="flex flex-wrap items-center gap-1">
             <span class="font-medium text-zinc-500 mr-1">Case:</span>
-            <button onclick="set3DModel('cad15')" id="btn-m-cad15" class="px-2.5 py-1 rounded bg-white border border-zinc-300 font-medium text-zinc-900 shadow-xs">
+            <button onclick="set3DModel('cad15')" id="btn-m-cad15" class="px-2.5 py-1 rounded bg-transparent border border-transparent font-medium text-zinc-500 hover:text-zinc-800">
               cad15
             </button>
-            <button onclick="set3DModel('cad30')" id="btn-m-cad30" class="px-2.5 py-1 rounded bg-transparent border border-transparent font-medium text-zinc-500 hover:text-zinc-800">
+            <button onclick="set3DModel('cad30')" id="btn-m-cad30" class="px-2.5 py-1 rounded bg-white border border-zinc-300 font-medium text-zinc-900 shadow-xs">
               cad30
             </button>
             <button onclick="set3DModel('pump')" id="btn-m-pump" class="px-2.5 py-1 rounded bg-transparent border border-transparent font-medium text-zinc-500 hover:text-zinc-800">
@@ -328,17 +328,17 @@
         </div>
 
         <!-- Canvas Area -->
-        <div class="relative w-full h-[430px] cad-studio-stage">
+        <div class="relative w-full h-[380px] cad-studio-stage">
           <div id="cad-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
 
           <!-- CAD Spec Callout Card (Dark Studio HUD) -->
           <div class="absolute bottom-3 left-3 max-w-[265px] p-2.5 rounded border text-xs shadow-md font-sans pointer-events-none" style="background:rgba(15,26,33,0.88);border-color:rgba(176,204,218,0.24);backdrop-filter:blur(6px);">
             <div class="font-semibold text-zinc-100 flex items-center justify-between gap-2 mb-1">
-              <span id="overlay-title">CAD15 · FEEDBACK</span>
-              <span id="overlay-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-red-100 text-red-800">REGRESSION (FAIL)</span>
+              <span id="overlay-title">CAD30 · FEEDBACK</span>
+              <span id="overlay-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-100 text-emerald-800">REPAIRED (PASS)</span>
             </div>
             <p id="overlay-desc" class="text-[11px] leading-snug" style="color:#c1d3dc;">
-              Feedback revision: IoU improved +0.000126, but side-cut filled with 28.27 mm³ unwanted material.
+              Feedback revision: Void cleared (PASS 0.00 mm³), but extra material grew by +1987.30 mm³.
             </p>
             <div class="mt-1.5 pt-1.5 flex justify-between text-[10px] font-mono" style="border-top:1px solid rgba(176,204,218,0.18);color:#8fa6b3;">
               <span>Tolerance: 10⁻⁶ mm³</span>
@@ -638,7 +638,11 @@
             <div><strong data-t="atlasFuture1">Independent semantic binding</strong> — Ground entity, feature, and coordinate references against native CAD constraints or semantic PMI (distinguishing face A from face B).</div>
             <img class="open-q-thumb" src="assets/conference/feature-binding.jpg" width="900" height="576" loading="lazy" alt="Plate with two holes A and B illustrating independent feature binding">
           </li>
-          <li><span>02</span><div><strong data-t="atlasFuture2">Controlled repair studies</strong> — Share initial proposals, fix budgets and controllers, and include withheld checks to measure true repair gains.</div></li>
+          <li class="has-thumb">
+            <span>02</span>
+            <div><strong data-t="atlasFuture2">Controlled repair studies</strong> — Share initial proposals, fix budgets and controllers, and include withheld checks to measure true repair gains.</div>
+            <img class="open-q-thumb" src="assets/conference/repair-eval.svg" width="260" height="150" loading="lazy" alt="Branching diagram comparing paired history versus ordinary history from the same start and budget">
+          </li>
           <li class="has-thumb">
             <span>03</span>
             <div><strong data-t="atlasFuture3">Richer physical models</strong> — Extend static and rigid-sweep checks to rotational hinge arcs, structural deformation, loads, and manufacturing tolerances.</div>
@@ -810,7 +814,7 @@ requirements:
     let isWireframe = false;
     let isTransparent = false;
     let showRegionOverlay = true;
-    let selectedModel = 'cad15';
+    let selectedModel = 'cad30';
     let selectedState = 'feedback';
     let lastFramedRadius = 60;
     let loadRequestId = 0;
