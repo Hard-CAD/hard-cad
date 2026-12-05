@@ -45,9 +45,9 @@
   <script src="assets/three.min.js"></script>
   <script src="assets/STLLoader.js"></script>
   <script src="assets/OrbitControls.js"></script>
-  <script src="studio-lighting.js?v=metal-2"></script>
+  <script src="studio-lighting.js?v=metal-4"></script>
 
-  <link rel="stylesheet" href="paper-extra.css?v=metal-8">
+  <link rel="stylesheet" href="paper-extra.css?v=metal-9">
   <link rel="stylesheet" href="site.css?v=metal-8">
   <script defer src="paper-extra.js?v=metal-6"></script>
   <script defer src="cad-story.js?v=metal-3"></script>
@@ -809,7 +809,7 @@ requirements:
     // Three.js Interactive 3D CAD Viewer (Machined Metallic Studio PBR)
     // -------------------------------------------------------------------------
     let scene, camera, renderer, controls, currentMesh = null, currentEdges = null, currentRegionGroup = null;
-    let keyLight = null, shadowFloor = null, studioGrid = null, studioEnv = null;
+    let keyLight = null, studioBench = null, contactShadow = null, studioEnv = null;
     let autoRotate = false;
     let isWireframe = false;
     let isTransparent = false;
@@ -930,7 +930,7 @@ requirements:
 
       scene = new THREE.Scene();
 
-      camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 10000);
+      camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 10000);
       camera.up.set(0, 0, 1);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -940,53 +940,46 @@ requirements:
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
       if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 0.94;
       studioEnv = HardCadStudio.createEnvironment(renderer);
       scene.environment = studioEnv;
+      scene.fog = new THREE.FogExp2(0x5e6d78, 0.0005);
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI * 0.485;
       controls.autoRotate = autoRotate;
       controls.autoRotateSpeed = 1.1;
 
-      // Studio KeyShot lighting (Z-up CAD studio; HDRI drives primary metallic reflections)
-      const hemiLight = new THREE.HemisphereLight(0xdce8f4, 0x1d2b35, 0.26);
+      // Aerospace cleanroom optical-bench lighting (diffused HDRI + soft penumbra shadow)
+      const hemiLight = new THREE.HemisphereLight(0xeef4f8, 0x3c4c57, 0.38);
       hemiLight.position.set(0, 0, 1);
       scene.add(hemiLight);
 
-      keyLight = new THREE.DirectionalLight(0xfff5e8, 0.72);
+      keyLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.mapSize.set(2048, 2048);
       keyLight.shadow.bias = -0.0003;
+      keyLight.shadow.radius = 4.5;
       scene.add(keyLight);
       scene.add(keyLight.target);
 
-      const rimLight = new THREE.DirectionalLight(0xc2dcf2, 0.48);
-      rimLight.position.set(160, 140, 110);
+      const rimLight = new THREE.DirectionalLight(0xaad2ec, 0.42);
+      rimLight.position.set(160, 150, 120);
       scene.add(rimLight);
 
-      const fillLight = new THREE.DirectionalLight(0xd2e4f0, 0.22);
-      fillLight.position.set(-140, 110, 40);
+      const fillLight = new THREE.DirectionalLight(0xc8dae8, 0.26);
+      fillLight.position.set(-150, 90, 60);
       scene.add(fillLight);
 
-      // Soft contact shadow floor on XY plane (Z-up)
-      shadowFloor = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.ShadowMaterial({ color: 0x050b10, opacity: 0.44 })
-      );
-      shadowFloor.receiveShadow = true;
-      scene.add(shadowFloor);
+      // Physical machined aluminum optical breadboard with countersunk M6 mounting holes
+      studioBench = HardCadStudio.createMetrologyBench(studioEnv, false);
+      scene.add(studioBench);
 
-      // Subtle XY drafting grid rotated from Three.js XZ default to Z-up XY
-      studioGrid = new THREE.GridHelper(220, 22, 0x3a5260, 0x253742);
-      studioGrid.rotation.x = Math.PI / 2;
-      if (studioGrid.material) {
-        studioGrid.material.transparent = true;
-        studioGrid.material.opacity = 0.34;
-      }
-      scene.add(studioGrid);
+      contactShadow = HardCadStudio.createContactShadow();
+      if (contactShadow) scene.add(contactShadow);
 
       loadCurrent3DModel();
 
@@ -1024,7 +1017,7 @@ requirements:
       if (!region) return null;
       const group = new THREE.Group();
       const isFail = status === 'FAIL';
-      const accentHex = isFail ? 0xff5b47 : 0x2ee2b2;
+      const accentHex = isFail ? 0xea5b32 : 0x15b89a;
 
       let geom, pos, axisVec = null;
       if (region.kind === 'box') {
@@ -1077,7 +1070,7 @@ requirements:
       if (!camera || !controls) return;
       const meta = modelMeta[selectedModel];
       const viewDir = new THREE.Vector3(...(meta.view || [-2.4, -1.6, 1.7])).normalize();
-      const dist = lastFramedRadius * 3.35;
+      const dist = lastFramedRadius * 3.85;
       // Slightly offset target toward lower-left so the centered part sits cleanly above/right of the callout card
       const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), viewDir).normalize();
       const target = new THREE.Vector3()
@@ -1120,19 +1113,21 @@ requirements:
           lastFramedRadius = size.length() * 0.5;
 
           geometry.translate(-meshCenter.x, -meshCenter.y, -meshCenter.z);
-          HardCadStudio.computeBoxUVs(geometry, maxDim * 0.6);
+          geometry.computeBoundingBox();
+          HardCadStudio.computeBoxUVs(geometry, maxDim * 0.52);
+          HardCadStudio.bakeContactAO(geometry);
 
           const info = meta[selectedState];
           const material = HardCadStudio.createSteelMaterial({
-            color: selectedState === 'feedback' ? 0x919fab : 0x9baab7,
-            metalness: 0.90,
-            roughness: 0.84,
+            color: selectedState === 'feedback' ? 0xb8c2ca : 0xc2cbd2,
+            metalness: 0.78,
+            roughness: 0.88,
             envMap: studioEnv,
-            envMapIntensity: 1.58,
-            bumpScale: maxDim * 0.0006,
+            envMapIntensity: 1.15,
+            bumpScale: maxDim * 0.00045,
             wireframe: isWireframe,
             transparent: isTransparent,
-            opacity: isTransparent ? 0.34 : 1,
+            opacity: isTransparent ? 0.30 : 1,
             depthWrite: !isTransparent,
             side: isTransparent ? THREE.DoubleSide : THREE.FrontSide
           });
@@ -1142,34 +1137,34 @@ requirements:
           currentMesh.receiveShadow = true;
           scene.add(currentMesh);
 
-          // Subtle specular bevel edges for dark KeyShot studio legibility
-          const edgeGeo = new THREE.EdgesGeometry(geometry, 28);
+          // Keep solid mode purely photoreal (no artificial wireframe outlines unless translucent)
+          const edgeGeo = new THREE.EdgesGeometry(geometry, 32);
           const edgeMat = new THREE.LineBasicMaterial({
-            color: 0xd2e4f0,
+            color: 0x1a2630,
             transparent: true,
-            opacity: isTransparent ? 0.34 : 0.18
+            opacity: isTransparent ? 0.24 : 0.0
           });
           currentEdges = new THREE.LineSegments(edgeGeo, edgeMat);
-          currentEdges.visible = !isWireframe;
+          currentEdges.visible = isTransparent && !isWireframe;
           scene.add(currentEdges);
 
           // Declared contract region indicator aligned to original B-Rep frame
           currentRegionGroup = buildRegionOverlay(meta.region, meshCenter, info.status);
           if (currentRegionGroup) scene.add(currentRegionGroup);
 
-          // Scale studio floor, grid, and key shadow frustum to part bounds
-          const floorZ = -size.z * 0.5 - maxDim * 0.012;
-          if (shadowFloor) {
-            shadowFloor.scale.set(maxDim * 8, maxDim * 8, 1);
-            shadowFloor.position.set(0, 0, floorZ);
+          // Position physical aluminum optical bench, contact AO shadow, and shadow frustum
+          const floorZ = -size.z * 0.5 - maxDim * 0.003;
+          if (studioBench) {
+            studioBench.scale.set(maxDim * 18, maxDim * 18, 1);
+            studioBench.position.set(0, 0, floorZ);
           }
-          if (studioGrid) {
-            const gridScale = Math.max(maxDim * 2.8, 40) / 220;
-            studioGrid.scale.set(gridScale, gridScale, gridScale);
-            studioGrid.position.set(0, 0, floorZ - maxDim * 0.004);
+          if (contactShadow) {
+            contactShadow.scale.set(Math.max(size.x, maxDim * 0.35) * 1.55, Math.max(size.y, maxDim * 0.35) * 1.55, 1);
+            contactShadow.position.set(0, 0, floorZ + maxDim * 0.0015);
           }
+          if (scene.fog) scene.fog.density = 0.22 / (maxDim * 11);
           if (keyLight) {
-            keyLight.position.set(-maxDim * 1.9, -maxDim * 2.2, maxDim * 3.4);
+            keyLight.position.set(-maxDim * 1.6, -maxDim * 1.9, maxDim * 3.0);
             const cam = keyLight.shadow.camera;
             const span = maxDim * 1.6;
             cam.left = -span; cam.right = span; cam.top = span; cam.bottom = -span;
