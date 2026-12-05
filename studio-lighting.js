@@ -1,12 +1,19 @@
 // Aerospace optical-bench PBR rendering engine for WebGL CAD display meshes.
-// Inspired by real cleanroom metrology fixtures: satin bead-blasted aluminum micro-wear,
-// baked contact/cavity ambient occlusion, diffused lab-bay HDRI, and solid M6 surface plate.
+// Features 1024x1024 seamlessly-tiled bead-blasted micro-grain, curved assembly hairline
+// scratches (specular-catching in roughnessMap + micro-grooves in bumpMap + bare-metal glint),
+// baked contact/cavity AO, diffused cleanroom HDRI, and solid M6 aluminum/anodized surface plates.
 // Note: CAD verification measurements come solely from archived B-Rep evidence.
 window.HardCadStudio = {
-  _metalMaps: null,
+  _metalMaps: {},
   _benchMaps: null,
   _darkBenchMaps: null,
   _softTex: null,
+
+  FINISHES: {
+    aluminum: { color: 0xbec7ce, colorRev: 0xb5bfc7, metalness: 0.78, roughness: 0.88, envIntensity: 1.15, clearcoat: 0.08, clearcoatRoughness: 0.36, baseHex: '#dde2e6', scratchAlpha: 0.34 },
+    anodized: { color: 0x2a617f, colorRev: 0x245672, metalness: 0.58, roughness: 0.84, envIntensity: 1.22, clearcoat: 0.24, clearcoatRoughness: 0.28, baseHex: '#d4e2ea', scratchAlpha: 0.72 },
+    gunmetal: { color: 0x55626c, colorRev: 0x4b5862, metalness: 0.74, roughness: 0.86, envIntensity: 1.20, clearcoat: 0.14, clearcoatRoughness: 0.32, baseHex: '#cfd6dc', scratchAlpha: 0.54 },
+  },
 
   _createSoftboxTexture() {
     if (this._softTex) return this._softTex;
@@ -17,7 +24,7 @@ window.HardCadStudio = {
     const ctx = c.getContext('2d');
     if (!ctx) return null;
     const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.05, w * 0.5, h * 0.5, w * 0.52);
-    grad.addColorStop(0.0, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.0, 'rgba(255,255,255,0.96)');
     grad.addColorStop(0.42, 'rgba(232,239,245,0.78)');
     grad.addColorStop(0.76, 'rgba(130,152,168,0.28)');
     grad.addColorStop(1.0, 'rgba(18,28,36,0.0)');
@@ -30,25 +37,17 @@ window.HardCadStudio = {
     return tex;
   },
 
-  // Cleanroom / aerospace assembly lab HDRI: soft diffused overhead bays + anodized
-  // blue-slate equipment bounce + dark negative fill so flat milled faces never clip to white.
   createEnvironment(renderer) {
     const room = new THREE.Scene();
     room.background = new THREE.Color(0x1b2630);
     const softTex = this._createSoftboxTexture();
 
     const panels = [
-      // Soft off-axis overhead cleanroom skylight bay (avoids harsh +Z mirror glare)
-      { position: [-10, -7, 15], size: [16, 11], color: 0xe6eef4, soft: true },
-      // Secondary diffused ceiling bay for smooth tonal gradient across top plates
-      { position: [11, 9, 13], size: [15, 9], color: 0xd0dfe9, soft: true },
-      // Deep aerospace anodized-blue wall reflection (subtle cool depth on vertical faces)
+      { position: [-10, -7, 15], size: [16, 11], color: 0xe8eff5, soft: true },
+      { position: [11, 9, 13], size: [15, 9], color: 0xd2e0ea, soft: true },
       { position: [-15, 8, 2], size: [18, 12], color: 0x355c74, soft: true },
-      // Warm tungsten-neutral side inspection lamp catching chamfers & bore interiors
-      { position: [14, -10, 4], size: [12, 9], color: 0xe8d9c8, soft: true },
-      // Brushed aluminum optical table upward bounce
+      { position: [14, -10, 4], size: [12, 9], color: 0xebd9c6, soft: true },
       { position: [0, 0, -12], size: [30, 30], color: 0x606b73, soft: false },
-      // Dark machine-housing negative-fill baffles for crisp industrial contrast
       { position: [7, -14, 7], size: [13, 9], color: 0x0b1218, soft: false },
       { position: [-13, -11, -1], size: [13, 9], color: 0x0d151c, soft: false },
       { position: [0, 15, 3], size: [16, 10], color: 0x16242f, soft: false },
@@ -85,7 +84,6 @@ window.HardCadStudio = {
     return environment.texture;
   },
 
-  // Triplanar box UVs for STLLoader geometries (which ship without UV coordinates).
   computeBoxUVs(geometry, tileSize) {
     const pos = geometry.attributes.position;
     if (!pos) return geometry;
@@ -116,8 +114,6 @@ window.HardCadStudio = {
     return geometry;
   },
 
-  // Bake fast physical floor-contact, crevice, and interior-bore ambient occlusion into
-  // vertex colors so CAD parts sit grounded with Cycles-like crevice shading at 60 FPS.
   bakeContactAO(geometry) {
     const pos = geometry.attributes.position;
     if (!pos) return geometry;
@@ -136,21 +132,16 @@ window.HardCadStudio = {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       const nx = norm.getX(i), ny = norm.getY(i), nz = norm.getZ(i);
 
-      // 1. Bench contact occlusion near z = minZ (soft realistic darkening where metal meets plate)
       const hFrac = Math.max(0, Math.min(1, (z - box.min.z) / (maxDim * 0.14)));
       const floorAO = 0.72 + 0.28 * Math.pow(hFrac, 0.55);
-
-      // 2. Sky-hemisphere ambient falloff (undersides and downward overhangs receive less ceiling light)
       const skyAO = 0.78 + 0.22 * (nz * 0.5 + 0.5);
 
-      // 3. Interior bore / concave pocket occlusion: normals pointing inward toward the part center
       const rx = x - cx, ry = y - cy, rz = z - cz;
       const rLen = Math.hypot(rx, ry, rz) || 1;
       const outwardDot = (nx * rx + ny * ry + nz * rz) / rLen;
       const cavityAO = outwardDot < -0.15 ? (0.74 + 0.26 * Math.max(0, 1 + outwardDot)) : 1.0;
 
       const ao = Math.max(0.56, Math.min(1.0, floorAO * skyAO * cavityAO));
-      // Very slight cool shift inside occluded shadows (natural cleanroom skylight physics)
       colors[i * 3] = ao * 0.985;
       colors[i * 3 + 1] = ao * 0.995;
       colors[i * 3 + 2] = Math.min(1.0, ao * 1.01);
@@ -159,13 +150,81 @@ window.HardCadStudio = {
     return geometry;
   },
 
-  // Multi-scale satin bead-blasted aerospace aluminum maps: fine isotropic grain + faint
-  // handling smudges/patina + subtle machining micro-streaks (eliminates synthetic digital look).
-  createAerospaceMetalMaps() {
-    if (this._metalMaps) return this._metalMaps;
+  // Draw a seamlessly-wrapped curved hairline scratch across tile boundaries onto
+  // albedo (bare-metal glint), roughness (shiny catchlight), and bump (micro-groove + ridge).
+  _drawWrappedScratches(aCtx, rCtx, bCtx, size, rand, count, scratchAlpha, isBench) {
+    const strokeWrapped = (ctx, x0, y0, cx, cy, x1, y1, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      for (let ox = -size; ox <= size; ox += size) {
+        for (let oy = -size; oy <= size; oy += size) {
+          const minX = Math.min(x0, cx, x1) + ox, maxX = Math.max(x0, cx, x1) + ox;
+          const minY = Math.min(y0, cy, y1) + oy, maxY = Math.max(y0, cy, y1) + oy;
+          if (maxX < -4 || minX > size + 4 || maxY < -4 || minY > size + 4) continue;
+          ctx.beginPath();
+          ctx.moveTo(x0 + ox, y0 + oy);
+          ctx.quadraticCurveTo(cx + ox, cy + oy, x1 + ox, y1 + oy);
+          ctx.stroke();
+        }
+      }
+    };
+
+    for (let i = 0; i < count; i++) {
+      const x0 = rand() * size;
+      const y0 = rand() * size;
+      const angle = rand() * Math.PI * 2;
+      const len = (isBench ? 16 : 18) + rand() * (isBench ? 72 : 115);
+      const bend = (rand() - 0.5) * len * 0.28;
+      const x1 = x0 + Math.cos(angle) * len;
+      const y1 = y0 + Math.sin(angle) * len;
+      const cx = (x0 + x1) * 0.5 - Math.sin(angle) * bend;
+      const cy = (y0 + y1) * 0.5 + Math.cos(angle) * bend;
+
+      const strength = 0.35 + rand() * 0.65;
+      const w = (isBench ? 0.55 : 0.55) + rand() * (isBench ? 0.65 : 0.78);
+      const roughGain = isBench ? 0.36 : 0.76;
+      const bumpGain = isBench ? 0.42 : 0.72;
+
+      // Albedo bare-metal glint along scratch
+      strokeWrapped(aCtx, x0, y0, cx, cy, x1, y1, `rgba(244,248,252,${(scratchAlpha * strength).toFixed(3)})`, w);
+      // Specular catchlight in roughnessMap (darker = lower roughness = glints when orbiting!)
+      strokeWrapped(rCtx, x0, y0, cx, cy, x1, y1, `rgba(34,34,34,${(roughGain * strength).toFixed(3)})`, w * 1.25);
+      // Micro-groove + displaced ridge in bumpMap
+      strokeWrapped(bCtx, x0, y0, cx, cy, x1, y1, `rgba(38,38,38,${(bumpGain * strength).toFixed(3)})`, w);
+      strokeWrapped(bCtx, x0 + 0.85, y0 + 0.85, cx + 0.85, cy + 0.85, x1 + 0.85, y1 + 0.85, `rgba(198,198,198,${(bumpGain * 0.62 * strength).toFixed(3)})`, w * 0.85);
+    }
+
+    // Subtle circular assembly wipe / tool scuff marks (breaks up specular reflections)
+    const scuffCount = isBench ? 16 : 18;
+    const scuffBase = isBench ? 0.09 : 0.16;
+    for (let i = 0; i < scuffCount; i++) {
+      const x = rand() * size, y = rand() * size;
+      const rad = 14 + rand() * 40;
+      const a0 = rand() * Math.PI * 2;
+      const span = 0.5 + rand() * 1.3;
+      for (let ox = -size; ox <= size; ox += size) {
+        for (let oy = -size; oy <= size; oy += size) {
+          const cx = x + ox, cy = y + oy;
+          if (cx + rad < 0 || cx - rad > size || cy + rad < 0 || cy - rad > size) continue;
+          rCtx.strokeStyle = `rgba(58,58,58,${(scuffBase + rand() * 0.10).toFixed(3)})`;
+          rCtx.lineWidth = 2.2 + rand() * 3.5;
+          rCtx.beginPath();
+          rCtx.arc(cx, cy, rad, a0, a0 + span);
+          rCtx.stroke();
+        }
+      }
+    }
+  },
+
+  // 1024x1024 seamless satin bead-blasted aerospace aluminum maps with hairline scratches.
+  createAerospaceMetalMaps(finishKey = 'aluminum') {
+    const key = this.FINISHES[finishKey] ? finishKey : 'aluminum';
+    if (this._metalMaps[key]) return this._metalMaps[key];
     if (typeof document === 'undefined') return null;
 
-    const size = 512;
+    const spec = this.FINISHES[key];
+    const size = 1024;
     const makeCanvas = () => {
       const c = document.createElement('canvas');
       c.width = size; c.height = size;
@@ -176,37 +235,36 @@ window.HardCadStudio = {
     const [bmpC, bCtx] = makeCanvas();
     if (!aCtx || !rCtx || !bCtx) return null;
 
-    let seed = 8847;
+    let seed = 8847 + key.length * 131;
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
 
-    // Base fills
-    aCtx.fillStyle = '#dde2e6';
+    aCtx.fillStyle = spec.baseHex;
     aCtx.fillRect(0, 0, size, size);
-    rCtx.fillStyle = '#737373'; // ~0.45 base roughness
+    rCtx.fillStyle = '#737373';
     rCtx.fillRect(0, 0, size, size);
     bCtx.fillStyle = '#808080';
     bCtx.fillRect(0, 0, size, size);
 
-    // 1. Seamlessly-wrapped soft machining/handling micro-patina clouds
-    for (let i = 0; i < 58; i++) {
+    // 1. Seamlessly-wrapped soft handling/machining micro-patina clouds
+    for (let i = 0; i < 64; i++) {
       const x = rand() * size, y = rand() * size;
-      const rad = 32 + rand() * 84;
+      const rad = 55 + rand() * 140;
       const bright = rand() > 0.48;
       for (let ox = -size; ox <= size; ox += size) {
         for (let oy = -size; oy <= size; oy += size) {
           const cx = x + ox, cy = y + oy;
           if (cx + rad < 0 || cx - rad > size || cy + rad < 0 || cy - rad > size) continue;
-          const ag = aCtx.createRadialGradient(cx, cy, 2, cx, cy, rad);
-          ag.addColorStop(0, bright ? 'rgba(246,249,252,0.10)' : 'rgba(165,176,184,0.11)');
+          const ag = aCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+          ag.addColorStop(0, bright ? 'rgba(246,249,252,0.09)' : 'rgba(155,168,178,0.11)');
           ag.addColorStop(1, 'rgba(210,216,220,0)');
           aCtx.fillStyle = ag;
           aCtx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
 
-          const rg = rCtx.createRadialGradient(cx, cy, 2, cx, cy, rad);
-          rg.addColorStop(0, bright ? 'rgba(92,92,92,0.24)' : 'rgba(150,150,150,0.24)');
+          const rg = rCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+          rg.addColorStop(0, bright ? 'rgba(86,86,86,0.22)' : 'rgba(154,154,154,0.22)');
           rg.addColorStop(1, 'rgba(115,115,115,0)');
           rCtx.fillStyle = rg;
           rCtx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
@@ -214,61 +272,68 @@ window.HardCadStudio = {
       }
     }
 
-    // 2. Subtle CNC micro-milling strokes
-    for (let i = 0; i < 620; i++) {
+    // 2. Fine directional CNC micro-milling strokes
+    for (let i = 0; i < 950; i++) {
       const y = Math.floor(rand() * size);
       const x = Math.floor(rand() * size);
-      const len = 36 + Math.floor(rand() * 190);
+      const len = 60 + Math.floor(rand() * 320);
       const bv = Math.floor(114 + rand() * 28);
-      bCtx.fillStyle = `rgba(${bv},${bv},${bv},0.22)`;
+      bCtx.fillStyle = `rgba(${bv},${bv},${bv},0.20)`;
       bCtx.fillRect(x, y, len, 1);
       if (x + len > size) bCtx.fillRect(0, y, x + len - size, 1);
 
       const rv = Math.floor(96 + rand() * 44);
-      rCtx.fillStyle = `rgba(${rv},${rv},${rv},0.18)`;
+      rCtx.fillStyle = `rgba(${rv},${rv},${rv},0.16)`;
       rCtx.fillRect(x, y, len, 1);
+      if (x + len > size) rCtx.fillRect(0, y, x + len - size, 1);
     }
 
-    // 3. Fine bead-blasted aluminum isotropic micro-grain (pixel-level tactility)
+    // 3. Organic curved assembly hairline scratches + tool scuffs (key photorealism cue!)
+    this._drawWrappedScratches(aCtx, rCtx, bCtx, size, rand, 135, spec.scratchAlpha, false);
+
+    // 4. Fine isotropic bead-blast aluminum micro-grain
     const bImg = bCtx.getImageData(0, 0, size, size);
     const rImg = rCtx.getImageData(0, 0, size, size);
     const bd = bImg.data, rd = rImg.data;
     for (let p = 0; p < bd.length; p += 4) {
-      const n = (rand() - 0.5) * 22;
+      const n = (rand() - 0.5) * 18;
       bd[p] = bd[p + 1] = bd[p + 2] = Math.max(0, Math.min(255, bd[p] + n));
-      rd[p] = rd[p + 1] = rd[p + 2] = Math.max(55, Math.min(185, rd[p] + n * 0.7));
+      rd[p] = rd[p + 1] = rd[p + 2] = Math.max(36, Math.min(185, rd[p] + n * 0.6));
     }
     bCtx.putImageData(bImg, 0, 0);
     rCtx.putImageData(rImg, 0, 0);
 
-    const wrap = (canvas, rep) => {
+    const wrap = (canvas, isColor) => {
       const t = new THREE.CanvasTexture(canvas);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(rep, rep);
-      if (THREE.sRGBEncoding && canvas === albC) t.encoding = THREE.sRGBEncoding;
+      t.repeat.set(1.8, 1.8);
+      t.anisotropy = 4;
+      if (isColor && THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
       return t;
     };
 
-    this._metalMaps = {
-      map: wrap(albC, 2.2),
-      roughnessMap: wrap(rghC, 2.2),
-      bumpMap: wrap(bmpC, 2.6),
+    this._metalMaps[key] = {
+      map: wrap(albC, true),
+      roughnessMap: wrap(rghC, false),
+      bumpMap: wrap(bmpC, false),
     };
-    return this._metalMaps;
+    return this._metalMaps[key];
   },
 
   createSteelMaterial(opts) {
-    const maps = this.createAerospaceMetalMaps();
+    const finishKey = opts.finish && this.FINISHES[opts.finish] ? opts.finish : 'aluminum';
+    const spec = this.FINISHES[finishKey];
+    const maps = this.createAerospaceMetalMaps(finishKey);
     const MatCtor = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
     const cfg = {
-      color: opts.color ?? 0xb8c2ca,
-      metalness: opts.metalness ?? 0.78,
-      roughness: opts.roughness ?? 0.88, // modulated by roughnessMap -> ~0.35..0.52 satin aluminum
+      color: opts.color ?? spec.color,
+      metalness: opts.metalness ?? spec.metalness,
+      roughness: opts.roughness ?? spec.roughness,
       envMap: opts.envMap || null,
-      envMapIntensity: opts.envMapIntensity ?? 1.15,
+      envMapIntensity: opts.envMapIntensity ?? spec.envIntensity,
       map: maps ? maps.map : null,
       bumpMap: maps ? maps.bumpMap : null,
-      bumpScale: opts.bumpScale ?? 0.035,
+      bumpScale: opts.bumpScale ?? 0.045,
       roughnessMap: maps ? maps.roughnessMap : null,
       vertexColors: opts.vertexColors ?? true,
       wireframe: !!opts.wireframe,
@@ -279,20 +344,41 @@ window.HardCadStudio = {
     };
     if (opts.clippingPlanes) cfg.clippingPlanes = opts.clippingPlanes;
     if (MatCtor === THREE.MeshPhysicalMaterial) {
-      cfg.clearcoat = opts.clearcoat ?? 0.08;
-      cfg.clearcoatRoughness = opts.clearcoatRoughness ?? 0.38;
+      cfg.clearcoat = opts.clearcoat ?? spec.clearcoat;
+      cfg.clearcoatRoughness = opts.clearcoatRoughness ?? spec.clearcoatRoughness;
     }
     return new MatCtor(cfg);
   },
 
-  // Physical aerospace optical breadboard bench (satin aluminum or dark anodized graphite)
-  // with engraved M6 countersunk mounting holes & realistic micro-wear — replaces GridHelper.
+  applyFinish(material, finishKey, isRevision = false) {
+    if (!material) return;
+    const key = this.FINISHES[finishKey] ? finishKey : 'aluminum';
+    const spec = this.FINISHES[key];
+    const maps = this.createAerospaceMetalMaps(key);
+    material.color.setHex(isRevision ? spec.colorRev : spec.color);
+    material.metalness = spec.metalness;
+    material.roughness = spec.roughness;
+    material.envMapIntensity = spec.envIntensity;
+    if ('clearcoat' in material) {
+      material.clearcoat = spec.clearcoat;
+      material.clearcoatRoughness = spec.clearcoatRoughness;
+    }
+    if (maps) {
+      material.map = maps.map;
+      material.roughnessMap = maps.roughnessMap;
+      material.bumpMap = maps.bumpMap;
+    }
+    material.needsUpdate = true;
+  },
+
+  // 1024x1024 seamless machined optical breadboard bench with subtle hairline wear scratches
+  // and refined countersunk M6 mounting sockets.
   _createBenchMaps(dark) {
     const key = dark ? '_darkBenchMaps' : '_benchMaps';
     if (this[key]) return this[key];
     if (typeof document === 'undefined') return null;
 
-    const size = 512;
+    const size = 1024;
     const albC = document.createElement('canvas'); albC.width = albC.height = size;
     const rghC = document.createElement('canvas'); rghC.width = rghC.height = size;
     const bmpC = document.createElement('canvas'); bmpC.width = bmpC.height = size;
@@ -312,13 +398,12 @@ window.HardCadStudio = {
     bCtx.fillStyle = '#808080';
     bCtx.fillRect(0, 0, size, size);
 
-    // Helper to draw seamlessly tiled radial gradients across 512x512 boundaries (zero seams!)
     const drawWrappedBlob = (ctx, x, y, rad, c0, c1) => {
       for (let ox = -size; ox <= size; ox += size) {
         for (let oy = -size; oy <= size; oy += size) {
           const cx = x + ox, cy = y + oy;
           if (cx + rad < 0 || cx - rad > size || cy + rad < 0 || cy - rad > size) continue;
-          const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad);
+          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
           g.addColorStop(0, c0);
           g.addColorStop(1, c1);
           ctx.fillStyle = g;
@@ -327,29 +412,32 @@ window.HardCadStudio = {
       }
     };
 
-    // Subtle seamlessly-tiled bench patina & brushed wear
-    for (let i = 0; i < 42; i++) {
-      const x = rand() * size, y = rand() * size, rad = 48 + rand() * 92;
+    for (let i = 0; i < 48; i++) {
+      const x = rand() * size, y = rand() * size, rad = 85 + rand() * 170;
       drawWrappedBlob(
         aCtx, x, y, rad,
         dark ? 'rgba(54,68,78,0.10)' : 'rgba(154,164,172,0.10)',
         'rgba(0,0,0,0)'
       );
     }
-    for (let i = 0; i < 420; i++) {
-      const y = Math.floor(rand() * size), x = Math.floor(rand() * size), len = 45 + Math.floor(rand() * 200);
-      aCtx.fillStyle = dark ? 'rgba(255,255,255,0.022)' : 'rgba(255,255,255,0.055)';
+
+    for (let i = 0; i < 720; i++) {
+      const y = Math.floor(rand() * size), x = Math.floor(rand() * size), len = 80 + Math.floor(rand() * 340);
+      aCtx.fillStyle = dark ? 'rgba(255,255,255,0.022)' : 'rgba(255,255,255,0.05)';
       aCtx.fillRect(x, y, len, 1);
       if (x + len > size) aCtx.fillRect(0, y, x + len - size, 1);
-      bCtx.fillStyle = 'rgba(136,136,136,0.20)';
+      bCtx.fillStyle = 'rgba(136,136,136,0.18)';
       bCtx.fillRect(x, y, len, 1);
       if (x + len > size) bCtx.fillRect(0, y, x + len - size, 1);
     }
 
+    // Subtle workshop hairline scratches & sliding-fixture scuffs on the optical bench
+    this._drawWrappedScratches(aCtx, rCtx, bCtx, size, rand, 54, dark ? 0.06 : 0.09, true);
+
     // Subtle engraved optical breadboard pitch lines & refined countersunk M6 sockets
     const step = size / 4;
     aCtx.strokeStyle = dark ? 'rgba(110,136,152,0.07)' : 'rgba(84,96,106,0.08)';
-    aCtx.lineWidth = 1;
+    aCtx.lineWidth = 1.5;
     for (let k = 0; k < 4; k++) {
       const p = Math.round(k * step) + 0.5;
       aCtx.beginPath(); aCtx.moveTo(p, 0); aCtx.lineTo(p, size); aCtx.stroke();
@@ -360,31 +448,28 @@ window.HardCadStudio = {
       for (let gx = 0; gx < 4; gx++) {
         const hx = (gx + 0.5) * step;
         const hy = (gy + 0.5) * step;
-        // Subtle machined countersink chamfer ring
-        const cg = aCtx.createRadialGradient(hx - 1.2, hy - 1.2, 1.5, hx, hy, 6.2);
+        const cg = aCtx.createRadialGradient(hx - 2.4, hy - 2.4, 3, hx, hy, 12.2);
         cg.addColorStop(0, dark ? '#131b22' : '#6c767e');
         cg.addColorStop(0.55, dark ? '#1a242d' : '#858f97');
         cg.addColorStop(0.78, dark ? '#33424d' : '#cfd6dc');
         cg.addColorStop(1, dark ? 'rgba(36,48,56,0)' : 'rgba(180,188,194,0)');
         aCtx.fillStyle = cg;
-        aCtx.beginPath(); aCtx.arc(hx, hy, 6.2, 0, Math.PI * 2); aCtx.fill();
+        aCtx.beginPath(); aCtx.arc(hx, hy, 12.2, 0, Math.PI * 2); aCtx.fill();
 
-        // Refined muted socket bore (does not compete visually with the CAD part)
         aCtx.fillStyle = dark ? '#121920' : '#68727a';
-        aCtx.beginPath(); aCtx.arc(hx, hy, 2.8, 0, Math.PI * 2); aCtx.fill();
+        aCtx.beginPath(); aCtx.arc(hx, hy, 5.6, 0, Math.PI * 2); aCtx.fill();
 
-        // Depth depression in bump map + matte inside hole in roughness map
         bCtx.fillStyle = '#383838';
-        bCtx.beginPath(); bCtx.arc(hx, hy, 4.4, 0, Math.PI * 2); bCtx.fill();
+        bCtx.beginPath(); bCtx.arc(hx, hy, 8.8, 0, Math.PI * 2); bCtx.fill();
         rCtx.fillStyle = '#dcdcdc';
-        rCtx.beginPath(); rCtx.arc(hx, hy, 4.6, 0, Math.PI * 2); rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(hx, hy, 9.2, 0, Math.PI * 2); rCtx.fill();
       }
     }
 
     const wrap = (canvas, isColor) => {
       const t = new THREE.CanvasTexture(canvas);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(11, 11);
+      t.repeat.set(10, 10);
       t.anisotropy = 4;
       if (isColor && THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
       return t;
@@ -430,7 +515,6 @@ window.HardCadStudio = {
     bench.material.needsUpdate = true;
   },
 
-  // Soft baked radial contact shadow decal right under the part footprint on the bench
   createContactShadow() {
     if (typeof document === 'undefined') return null;
     const size = 256;

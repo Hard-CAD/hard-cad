@@ -45,7 +45,7 @@
   <script src="assets/three.min.js"></script>
   <script src="assets/STLLoader.js"></script>
   <script src="assets/OrbitControls.js"></script>
-  <script src="studio-lighting.js?v=metal-4"></script>
+  <script src="studio-lighting.js?v=metal-6"></script>
 
   <link rel="stylesheet" href="paper-extra.css?v=metal-9">
   <link rel="stylesheet" href="site.css?v=metal-8">
@@ -1119,12 +1119,9 @@ requirements:
 
           const info = meta[selectedState];
           const material = HardCadStudio.createSteelMaterial({
-            color: selectedState === 'feedback' ? 0xb8c2ca : 0xc2cbd2,
-            metalness: 0.78,
-            roughness: 0.88,
+            finish: selectedModel === 'cad15' ? 'anodized' : 'aluminum',
             envMap: studioEnv,
-            envMapIntensity: 1.15,
-            bumpScale: maxDim * 0.00045,
+            bumpScale: maxDim * 0.00055,
             wireframe: isWireframe,
             transparent: isTransparent,
             opacity: isTransparent ? 0.30 : 1,
