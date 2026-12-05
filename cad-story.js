@@ -30,9 +30,15 @@ function updateAssembly() {
   }
   if (storyHud) {
     const zVal = Math.round(70 - 62 * (cover ? p / 100 : Math.min(1, (p / 100) / 0.55)));
+    const hudTag = {
+      en: { cover: 'COVER FIRST', shaft: 'SHAFT FIRST', seat: 'COVER SEAT' },
+      zh: { cover: '先装盖板', shaft: '先插入轴', seat: '盖板就位' },
+      ja: { cover: 'カバー先', shaft: '軸先', seat: 'カバー着座' },
+      ko: { cover: '덮개 먼저', shaft: '축 먼저', seat: '덮개 안착' },
+    }[locale] || { cover: 'COVER FIRST', shaft: 'SHAFT FIRST', seat: 'COVER SEAT' };
     const stateTag = cover
-      ? `COVER FIRST · z = ${zVal} mm`
-      : (p <= 55 ? `SHAFT FIRST · z = ${zVal} mm` : `COVER SEAT · ${p}%`);
+      ? `${hudTag.cover} · z = ${zVal} mm`
+      : (p <= 55 ? `${hudTag.shaft} · z = ${zVal} mm` : `${hudTag.seat} · ${p}%`);
     storyHud.textContent = stateTag;
     storyHud.dataset.conflict = 'false';
   }
